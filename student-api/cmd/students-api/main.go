@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/KabirSingh-1/go-tour/student-api/internal/config"
+	"github.com/KabirSingh-1/go-tour/student-api/internal/http/handlers/student"
 )
 
 func main() {
@@ -20,9 +21,7 @@ func main() {
 	// setup router
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("welcome to student api"))
-	})
+	router.HandleFunc("POST /api/students", student.New())
 
 	// setup server
 
@@ -31,9 +30,8 @@ func main() {
 		Handler: router,
 	}
 	slog.Info("server started successfully", slog.String("address", cfg.HttpServer.Address))
-	
-    
-    done:= make(chan os.Signal, 1)
+
+	done := make(chan os.Signal, 1)
 	signal.Notify(done, os.Interrupt, syscall.SIGINT, syscall.SIGTERM)
 
 	go func() {
@@ -47,7 +45,7 @@ func main() {
 
 	slog.Info("server stopped gracefully")
 
-	ctx , cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
 	if err := server.Shutdown(ctx); err != nil {
